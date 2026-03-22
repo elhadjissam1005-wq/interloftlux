@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Navbar from '@/components/navbar'
 import FooterV2 from '@/components/footer-v2'
-import { getCollaboratorBySlug, getOtherCollaborators, getCollaborators } from '@/lib/supabase/queries'
+import { getCollaboratorBySlug, getOtherCollaborators, getCollaborators, getProducts } from '@/lib/data-client'
 
 type Params = Promise<{ slug: string }>
 
@@ -40,35 +40,19 @@ export default async function CollaboratorPage({ params }: { params: Params }) {
   }
 
   const otherCollaborators = await getOtherCollaborators(slug, 3)
+  const { products: collabProducts } = await getProducts(1, 3)
 
   return (
-    <main>
+    <main className="bg-background min-h-screen">
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="relative w-full h-[60vh] min-h-[450px]">
-        <Image
-          src={collaborator.hero_image || collaborator.image}
-          alt={collaborator.name}
-          fill
-          className="object-cover"
-          priority
-        />
-        <div className="absolute inset-0 bg-foreground/30" />
-        <div className="absolute inset-0 flex flex-col justify-end pb-12 md:pb-20 px-8 md:px-16 lg:px-24">
-          <div className="max-w-5xl">
-            <p className="text-xs tracking-[0.25em] uppercase text-background/80 font-sans mb-3">
-              {collaborator.profession}
-            </p>
-            <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-light tracking-wide text-background mb-4">
-              {collaborator.name}
-            </h1>
-            <p className="text-sm text-background/80">
-              {collaborator.city}, Maroc
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* Header Section */}
+      <div className="pt-32 pb-16 px-8 md:px-16 lg:px-24 border-b border-border">
+        <p className="label-text mb-4">{collaborator.profession} — {collaborator.city}</p>
+        <h1 className="font-serif text-[clamp(3rem,6vw,5rem)] font-light text-foreground leading-none">
+          {collaborator.name}
+        </h1>
+      </div>
 
       {/* Section 1: Profile */}
       <section className="w-full py-20 md:py-28 px-8 md:px-16 lg:px-24 bg-background">
@@ -118,82 +102,35 @@ export default async function CollaboratorPage({ params }: { params: Params }) {
         </div>
       </section>
 
-      {/* Section 3: Projects Gallery */}
+      {/* Section 3: Collaboration Products */}
       <section className="w-full py-20 md:py-28 px-8 md:px-16 lg:px-24 bg-background">
         <div className="max-w-7xl mx-auto">
           <div className="mb-12 md:mb-16">
-            <p className="label-text mb-4">PROJETS RÉALISÉS</p>
+            <p className="label-text mb-4">CRÉATIONS COMMUNES</p>
             <h2 className="font-serif text-3xl md:text-4xl font-light tracking-wide text-foreground">
-              Nos réalisations communes
+              Produits de la collaboration
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {collaborator.projects?.map((project: any) => (
-              <article key={project.id || project.title} className="group">
-                <div className="relative aspect-[4/3] mb-5 overflow-hidden bg-muted">
+            {collabProducts.map((product: any) => (
+              <Link href={`/produits/${product.category}/${product.slug}`} key={product.id} className="group block">
+                <div className="relative aspect-[4/5] bg-muted mb-6 overflow-hidden">
                   <Image
-                    src={project.image}
-                    alt={project.name}
+                    src={product.image}
+                    alt={product.name}
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
-                <h3 className="font-serif text-xl md:text-2xl font-light tracking-wide text-foreground mb-2">
-                  {project.name || project.title}
-                </h3>
-                <p className="text-xs tracking-[0.15em] uppercase text-muted-foreground mb-3">
-                  {project.location}
-                </p>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {project.description}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 4: Featured Project */}
-      <section className="w-full bg-muted">
-        <div className="grid grid-cols-1 lg:grid-cols-2">
-          {/* Image */}
-          <div className="relative aspect-square lg:aspect-auto lg:min-h-[600px]">
-            <Image
-              src={collaborator.featured_project?.image}
-              alt={collaborator.featured_project?.name}
-              fill
-              className="object-cover"
-            />
-          </div>
-
-          {/* Content */}
-          <div className="flex items-center py-16 md:py-20 px-8 md:px-16 lg:px-20">
-            <div>
-              <h2 className="font-serif text-3xl md:text-4xl font-light tracking-wide text-foreground mb-6">
-                {collaborator.featured_project?.name}
-              </h2>
-              <p className="text-sm md:text-base leading-relaxed text-muted-foreground mb-8">
-                {collaborator.featured_project?.description}
-              </p>
-
-              {/* Materials Used */}
-              <div>
-                <p className="text-xs tracking-[0.15em] uppercase text-foreground mb-4">
-                  Matériaux utilisés
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  {collaborator.expertise?.map((material: string, index: number) => (
-                    <span
-                      key={index}
-                      className="px-4 py-2 text-xs tracking-wider uppercase bg-background text-foreground border border-border"
-                    >
-                      {material}
-                    </span>
-                  ))}
+                <div className="space-y-2">
+                  <h3 className="font-serif text-xl font-light tracking-wide text-foreground group-hover:opacity-70 transition-opacity">
+                    {product.name}
+                  </h3>
+                  <p className="label-text">{product.category}</p>
                 </div>
-              </div>
-            </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

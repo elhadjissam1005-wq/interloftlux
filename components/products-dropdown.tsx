@@ -8,9 +8,10 @@ import type { Category } from '@/lib/data'
 interface ProductsDropdownProps {
   variant?: 'light' | 'dark'
   className?: string
+  label?: string
 }
 
-export default function ProductsDropdown({ variant = 'dark', className = '' }: ProductsDropdownProps) {
+export default function ProductsDropdown({ variant = 'dark', className = '', label = 'Produits' }: ProductsDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [categories, setCategories] = useState<Category[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -20,7 +21,7 @@ export default function ProductsDropdown({ variant = 'dark', className = '' }: P
   // Fetch categories when dropdown opens for the first time
   const fetchCategories = async () => {
     if (hasFetched) return
-    
+
     setIsLoading(true)
     try {
       const res = await fetch('/api/categories')
@@ -67,8 +68,8 @@ export default function ProductsDropdown({ variant = 'dark', className = '' }: P
     return () => document.removeEventListener('keydown', handleEscape)
   }, [])
 
-  const textColor = variant === 'light' 
-    ? 'text-background/80 hover:text-background' 
+  const textColor = variant === 'light'
+    ? 'text-background/80 hover:text-background'
     : 'text-foreground hover:opacity-60'
 
   const dropdownBg = variant === 'light'
@@ -88,9 +89,9 @@ export default function ProductsDropdown({ variant = 'dark', className = '' }: P
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        Produits
-        <ChevronDown 
-          size={12} 
+        {label}
+        <ChevronDown
+          size={12}
           strokeWidth={1.5}
           className={`transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
         />
@@ -98,11 +99,10 @@ export default function ProductsDropdown({ variant = 'dark', className = '' }: P
 
       {/* Dropdown panel */}
       <div
-        className={`absolute top-full left-0 mt-4 min-w-[220px] py-4 transition-all duration-300 ease-out z-[60] ${dropdownBg} ${
-          isOpen 
-            ? 'opacity-100 translate-y-0 pointer-events-auto' 
-            : 'opacity-0 -translate-y-2 pointer-events-none'
-        }`}
+        className={`absolute top-full left-0 mt-4 min-w-[220px] py-4 transition-all duration-300 ease-out z-[60] ${dropdownBg} ${isOpen
+          ? 'opacity-100 translate-y-0 pointer-events-auto'
+          : 'opacity-0 -translate-y-2 pointer-events-none'
+          }`}
       >
         {isLoading ? (
           <div className="px-5 py-3">
@@ -114,7 +114,7 @@ export default function ProductsDropdown({ variant = 'dark', className = '' }: P
         ) : (
           <nav className="flex flex-col">
             <Link
-              href="/products"
+              href="/produits"
               onClick={() => setIsOpen(false)}
               className={`px-5 py-2.5 text-xs tracking-[0.2em] uppercase transition-colors ${dropdownTextColor}`}
             >

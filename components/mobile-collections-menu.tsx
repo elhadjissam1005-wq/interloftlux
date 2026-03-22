@@ -6,9 +6,10 @@ import { ChevronDown } from 'lucide-react'
 
 interface MobileCollectionsMenuProps {
   onLinkClick: () => void
+  label?: string
 }
 
-export default function MobileCollectionsMenu({ onLinkClick }: MobileCollectionsMenuProps) {
+export default function MobileCollectionsMenu({ onLinkClick, label = 'Collections' }: MobileCollectionsMenuProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const [collections, setCollections] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -44,7 +45,7 @@ export default function MobileCollectionsMenu({ onLinkClick }: MobileCollections
         onClick={handleToggle}
         className="font-serif text-3xl font-light tracking-widest uppercase text-foreground hover:opacity-50 transition-opacity flex items-center gap-3 cursor-pointer"
       >
-        Collections
+        {label}
         <ChevronDown
           size={20}
           strokeWidth={1}

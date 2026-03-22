@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import Navbar from '@/components/navbar'
 import FooterV2 from '@/components/footer-v2'
-import { getPageContent } from '@/lib/supabase/queries'
+import { getPageContent } from '@/lib/data-client'
 
 export const metadata: Metadata = {
   title: 'Conditions Générales | INTERloft',

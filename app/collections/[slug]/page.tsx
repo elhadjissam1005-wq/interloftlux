@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import Navbar from '@/components/navbar'
 import FooterV2 from '@/components/footer-v2'
-import { getCollectionBySlug, getCollections, getProducts } from '@/lib/supabase/queries'
+import { getCollectionBySlug, getCollections, getProducts } from '@/lib/data-client'
 
 interface CollectionPageProps {
   params: Promise<{ slug: string }>
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
 export async function generateStaticParams() {
   const collections = await getCollections()
   return collections.map((collection) => ({
-    slug: collection.id,
+    slug: collection.slug,
   }))
 }
 
@@ -39,9 +39,8 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
     notFound()
   }
 
-  // Get some products to display (in a real app, these would be filtered by collection)
-  const products = await getProducts()
-  const displayProducts = products.slice(0, 4)
+  const { products } = await getProducts(1, 4)
+  const displayProducts = products
 
   const collections = await getCollections()
 
@@ -71,7 +70,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
             {displayProducts.map((product) => (
               <Link
                 key={product.id}
-                href={`/products/${product.category}/${product.slug}`}
+                href={`/produits/${product.category}/${product.slug}`}
                 className="group block"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-muted mb-6">
@@ -103,10 +102,10 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           </h2>
           <div className="flex flex-wrap justify-center gap-6">
             {collections
-              .filter((c) => c.id !== collection.id)
+              .filter((c) => c.slug !== collection.slug)
               .map((c) => (
                 <Link
-                  key={c.id}
+                  key={c.slug}
                   href={c.href}
                   className="font-sans text-xs tracking-[0.2em] uppercase text-foreground/60 hover:text-foreground transition-colors"
                 >

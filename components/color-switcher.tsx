@@ -31,6 +31,8 @@ const BEIGE_PALETTE = [
   { name: 'Blanc', hex: '#FFFFFF' },
 ]
 
+const PALETTE_HEXES = new Set(BEIGE_PALETTE.map(p => p.hex))
+
 // ─── Sub-component: one color picker ──────────────────────────────────────────
 
 interface PickerProps {
@@ -140,8 +142,10 @@ export default function ColorSwitcher() {
     if (!isValidHex(hex)) return
     setColor(hex)
     document.documentElement.style.setProperty(SLOT_VAR, hex)
-    // Keep internal legacy structure for compatibility if needed, or just store string
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ 'bg-page': hex }))
+    // Only persist palette colors to localStorage (XSS prevention)
+    if (PALETTE_HEXES.has(hex)) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ 'bg-page': hex }))
+    }
   }
 
   function handleReset() {

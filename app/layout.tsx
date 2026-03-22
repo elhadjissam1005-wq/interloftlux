@@ -3,6 +3,9 @@ import { Cormorant_Garamond, Inter } from 'next/font/google'
 import './globals.css'
 import Preloader from '@/components/preloader'
 import ColorSwitcher from '@/components/color-switcher'
+import WhatsappButton from '@/components/whatsapp-button'
+import { Toaster } from '@/components/ui/sonner'
+import { Analytics } from '@vercel/analytics/react'
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -41,8 +44,12 @@ export default function RootLayout({
       <body className="font-sans antialiased bg-background text-foreground" suppressHydrationWarning>
         <Preloader />
         {children}
+        <Analytics />
         <ColorSwitcher />
+        <WhatsappButton />
+        <Toaster />
       </body>
     </html>
   )
 }
+

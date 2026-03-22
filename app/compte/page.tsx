@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
-import Image from 'next/image'
+import Navbar from '@/components/navbar'
 import { User, Heart, Settings, LogOut } from 'lucide-react'
 import LogoutButton from '@/components/logout-button'
 import ProfileEditForm from '@/components/profile-edit-form'
@@ -43,35 +43,10 @@ export default async function ComptePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="py-6 px-6 md:px-12 flex items-center justify-between border-b border-border">
-        <Link href="/" className="relative h-10 w-28">
-          <Image
-            src="/images/logo.png"
-            alt="Interloft"
-            fill
-            className="object-contain"
-            priority
-          />
-        </Link>
-        <nav className="flex items-center gap-6">
-          <Link
-            href="/products"
-            className="text-xs tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors hidden md:block"
-          >
-            Collections
-          </Link>
-          <Link
-            href="/contact"
-            className="text-xs tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors hidden md:block"
-          >
-            Contact
-          </Link>
-        </nav>
-      </header>
+      <Navbar />
 
       {/* Main Content */}
-      <main className="px-6 md:px-12 py-12 md:py-20">
+      <main className="px-6 md:px-12 pt-28 pb-20">
         <div className="max-w-4xl mx-auto">
           {/* Welcome Section */}
           <div className="mb-12">

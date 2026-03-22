@@ -5,10 +5,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Search, User, X, ChevronDown } from 'lucide-react'
 import SearchModal from '@/components/search-modal'
-import FooterV2 from '@/components/footer-v2'
+import FooterV2Client from '@/components/footer-v2-client'
 
 // ── Inline Produits dropdown (vertical style) ──────────────────────────────
-function ProduitsNav({ categories }: { categories: any[] }) {
+function ProduitsNav({ categories, label = 'Produits' }: { categories: any[], label?: string }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -20,15 +20,13 @@ function ProduitsNav({ categories }: { categories: any[] }) {
     return () => document.removeEventListener('mousedown', handleClick)
   }, [])
 
-  // Uses passed categories prop instead of local hardcoded ones
-
   return (
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 font-sans text-[11px] tracking-[0.2em] uppercase text-background/80 hover:text-background transition-colors cursor-pointer"
       >
-        Produits
+        {label}
         <ChevronDown size={10} strokeWidth={2} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
@@ -50,7 +48,7 @@ function ProduitsNav({ categories }: { categories: any[] }) {
 }
 
 // ── Inline Collections dropdown (vertical style) ───────────────────────────
-function CollectionsNav({ collections }: { collections: any[] }) {
+function CollectionsNav({ collections, label = 'Collections' }: { collections: any[], label?: string }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -68,7 +66,7 @@ function CollectionsNav({ collections }: { collections: any[] }) {
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 font-sans text-[11px] tracking-[0.2em] uppercase text-background/80 hover:text-background transition-colors cursor-pointer"
       >
-        Collections
+        {label}
         <ChevronDown size={10} strokeWidth={2} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
@@ -91,29 +89,39 @@ function CollectionsNav({ collections }: { collections: any[] }) {
 
 // ── Main component ─────────────────────────────────────────────────────────
 interface HomeHeader2Props {
-  initialProducts: any[]
   initialCategories: any[]
   initialCollections: any[]
   pageContent?: any
+  uiStrings?: any
+  globals?: any
 }
 
 export default function HomeHeader2({
-  initialProducts = [],
   initialCategories = [],
   initialCollections = [],
-  pageContent
+  pageContent,
+  uiStrings,
+  globals
 }: HomeHeader2Props) {
   const content = pageContent?.content || {}
+  const sliderImages = [
+    '/images/sliders/nouveautes.png',
+    '/images/sliders/canapes.png',
+    '/images/sliders/fauteuils.png',
+    '/images/sliders/lits.png',
+    '/images/sliders/meubles.png',
+  ]
   const [currentIndex, setCurrentIndex] = useState(0)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
 
   useEffect(() => {
+    if (sliderImages.length === 0) return
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % initialProducts.length)
+      setCurrentIndex((prev) => (prev + 1) % sliderImages.length)
     }, 6000)
     return () => clearInterval(interval)
-  }, [])
+  }, [sliderImages.length])
 
   useEffect(() => {
     document.body.style.overflow = mobileMenuOpen ? 'hidden' : ''
@@ -125,15 +133,15 @@ export default function HomeHeader2({
       <header className="w-full relative h-screen min-h-[600px] overflow-hidden bg-foreground">
 
         {/* ── Full-height slides ── */}
-        {initialProducts.map((product, index) => (
+        {sliderImages.map((imageUrl: string, index: number) => (
           <div
-            key={product.id}
+            key={index}
             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === currentIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'
               }`}
           >
             <Image
-              src={product.image}
-              alt={product.name}
+              src={imageUrl}
+              alt={`Slide ${index + 1}`}
               fill
               className="object-cover object-center"
               priority={index === 0}
@@ -166,24 +174,27 @@ export default function HomeHeader2({
             {/* Left: vertical nav (desktop) / Menu button (mobile) */}
             <nav className="hidden md:flex flex-col gap-4">
               <Link
-                href="/about"
+                href="/introduction"
                 className="font-sans text-[11px] tracking-[0.2em] uppercase text-background/80 hover:text-background transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
               >
-                {content.nav_about || 'Introduction'}
+                {uiStrings?.nav_intro || content.nav_about || 'Introduction'}
               </Link>
-              <ProduitsNav categories={initialCategories} />
-              <CollectionsNav collections={initialCollections} />
+              <ProduitsNav categories={initialCategories} label={uiStrings?.nav_products} />
+              <CollectionsNav collections={initialCollections} label={uiStrings?.nav_collections} />
               <Link
                 href="/collaborations"
                 className="font-sans text-[11px] tracking-[0.2em] uppercase text-background/80 hover:text-background transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
               >
-                {content.nav_collaborations || 'Collaborations'}
+                {uiStrings?.nav_collabs || content.nav_collaborations || 'Collaborations'}
               </Link>
               <Link
                 href="/contact"
                 className="font-sans text-[11px] tracking-[0.2em] uppercase text-background/80 hover:text-background transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
               >
-                Contact
+                {uiStrings?.nav_contact || 'Contact'}
               </Link>
             </nav>
 
@@ -196,7 +207,7 @@ export default function HomeHeader2({
             </button>
 
             {/* Right: icons */}
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-5 pointer-events-auto">
               <button
                 onClick={() => setSearchOpen(true)}
                 aria-label="Rechercher"
@@ -216,11 +227,10 @@ export default function HomeHeader2({
           </div>
         </div>
 
-        {/* ── Footer overlay — pinned to bottom of hero ── */}
-        <div className="absolute bottom-0 left-0 right-0 z-20">
-          <FooterV2 overlay />
-        </div>
       </header>
+
+      {/* ── Standard Footer ── */}
+      <FooterV2Client globals={globals} />
 
       {/* ── Search Modal ── */}
       <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
@@ -240,39 +250,39 @@ export default function HomeHeader2({
         </button>
         <nav className="flex flex-col items-center gap-8">
           <Link
-            href="/about"
+            href="/introduction"
             onClick={() => setMobileMenuOpen(false)}
             className="font-serif text-3xl font-light tracking-widest uppercase text-foreground hover:opacity-50 transition-opacity"
           >
-            Introduction
+            {uiStrings?.nav_intro || 'Introduction'}
           </Link>
           <Link
             href="/products"
             onClick={() => setMobileMenuOpen(false)}
             className="font-serif text-3xl font-light tracking-widest uppercase text-foreground hover:opacity-50 transition-opacity"
           >
-            Produits
+            {uiStrings?.nav_products || 'Produits'}
           </Link>
           <Link
             href="/collections/beldi"
             onClick={() => setMobileMenuOpen(false)}
             className="font-serif text-3xl font-light tracking-widest uppercase text-foreground hover:opacity-50 transition-opacity"
           >
-            Collections
+            {uiStrings?.nav_collections || 'Collections'}
           </Link>
           <Link
             href="/collaborations"
             onClick={() => setMobileMenuOpen(false)}
             className="font-serif text-3xl font-light tracking-widest uppercase text-foreground hover:opacity-50 transition-opacity"
           >
-            Collaborations
+            {uiStrings?.nav_collabs || 'Collaborations'}
           </Link>
           <Link
             href="/contact"
             onClick={() => setMobileMenuOpen(false)}
             className="font-serif text-3xl font-light tracking-widest uppercase text-foreground hover:opacity-50 transition-opacity"
           >
-            Contact
+            {uiStrings?.nav_contact || 'Contact'}
           </Link>
         </nav>
       </div>

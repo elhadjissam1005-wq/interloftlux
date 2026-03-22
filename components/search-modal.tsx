@@ -5,29 +5,39 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Search, X } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
 
 interface SearchModalProps {
   isOpen: boolean
   onClose: () => void
 }
 
+interface SearchProduct {
+  id: string
+  slug: string
+  name: string
+  category: string
+  image: string
+}
+
+interface SearchCategory {
+  id: string
+  label: string
+  image: string
+}
+
 export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<{ products: any[]; categories: any[] }>({
+  const [results, setResults] = useState<{ products: SearchProduct[]; categories: SearchCategory[] }>({
     products: [],
     categories: [],
   })
-  const [popularCategories, setPopularCategories] = useState<any[]>([])
+  const [popularCategories, setPopularCategories] = useState<SearchCategory[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
 
-  // Focus input when modal opens
   useEffect(() => {
     if (isOpen && inputRef.current) {
       setTimeout(() => inputRef.current?.focus(), 100)
-
-      // Fetch popular categories for the empty state
       fetchPopularCategories()
     }
     if (!isOpen) {
@@ -37,10 +47,15 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   }, [isOpen])
 
   const fetchPopularCategories = async () => {
-    const supabase = createClient()
-    if (!supabase) return
-    const { data } = await supabase.from('categories').select('*').limit(6)
-    if (data) setPopularCategories(data)
+    try {
+      const res = await fetch('/api/categories')
+      if (res.ok) {
+        const data: SearchCategory[] = await res.json()
+        setPopularCategories(data)
+      }
+    } catch {
+      // silently fail
+    }
   }
 
   // Handle escape key
@@ -58,7 +73,6 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
   }, [isOpen, onClose])
 
-  // Search function
   const handleSearch = async (searchQuery: string) => {
     setQuery(searchQuery)
 
@@ -67,36 +81,26 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       return
     }
 
-    const supabase = createClient()
-    if (!supabase) return
-
-    const normalizedQuery = searchQuery.toLowerCase().trim()
-
-    // Search products and categories in parallel
-    const [productsResult, categoriesResult] = await Promise.all([
-      supabase
-        .from('products')
-        .select('*')
-        .or(`name.ilike.%${normalizedQuery}%,description.ilike.%${normalizedQuery}%,category.ilike.%${normalizedQuery}%`)
-        .limit(6),
-      supabase
-        .from('categories')
-        .select('*')
-        .ilike('label', `%${normalizedQuery}%`)
-    ])
-
-    setResults({
-      products: productsResult.data || [],
-      categories: categoriesResult.data || [],
-    })
+    try {
+      const res = await fetch(`/api/search?q=${encodeURIComponent(searchQuery)}`)
+      if (res.ok) {
+        const data = await res.json()
+        setResults({
+          products: data.products || [],
+          categories: data.categories || [],
+        })
+      }
+    } catch {
+      setResults({ products: [], categories: [] })
+    }
   }
 
-  const handleProductClick = (product: any) => {
+  const handleProductClick = (product: SearchProduct) => {
     onClose()
     router.push(`/products/${product.category}/${product.slug}`)
   }
 
-  const handleCategoryClick = (category: any) => {
+  const handleCategoryClick = (category: SearchCategory) => {
     onClose()
     router.push(`/products/${category.id}`)
   }

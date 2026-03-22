@@ -6,23 +6,23 @@ import { createClient } from '@/lib/supabase/client'
 
 export default function ContactForm() {
     const searchParams = useSearchParams()
-    const [form, setForm] = useState({ nom: '', email: '', sujet: '', message: '' })
+    const [form, setForm] = useState({ nom: '', email: '', sujet: '', message: '', website: '' })
     const [submitted, setSubmitted] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
+    const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
-        // 1. Handle URL query parameters
         const subject = searchParams.get('subject')
-        const message = searchParams.get('message')
+        const messageParam = searchParams.get('message')
 
-        if (subject || message) {
+        if (subject || messageParam) {
             setForm(prev => ({
                 ...prev,
                 sujet: subject || prev.sujet,
-                message: message || prev.message
+                message: messageParam || prev.message,
             }))
         }
 
-        // 2. Handle logged-in user data
         async function getUserData() {
             const supabase = createClient()
             if (!supabase) return
@@ -37,7 +37,7 @@ export default function ContactForm() {
                 setForm(prev => ({
                     ...prev,
                     nom: fullName || prev.nom,
-                    email: user.email || prev.email
+                    email: user.email || prev.email,
                 }))
             }
         }
@@ -49,9 +49,37 @@ export default function ContactForm() {
         setForm({ ...form, [e.target.name]: e.target.value })
     }
 
-    function handleSubmit(e: React.FormEvent) {
+    async function handleSubmit(e: React.FormEvent) {
         e.preventDefault()
-        setSubmitted(true)
+        setIsLoading(true)
+        setError(null)
+
+        try {
+            const res = await fetch('/api/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: form.nom,
+                    email: form.email,
+                    subject: form.sujet,
+                    message: form.message,
+                    website: form.website,
+                }),
+            })
+
+            const data = await res.json()
+
+            if (!res.ok) {
+                setError(data.error || 'Erreur lors de l\'envoi du message.')
+                return
+            }
+
+            setSubmitted(true)
+        } catch {
+            setError('Erreur de connexion. Veuillez réessayer.')
+        } finally {
+            setIsLoading(false)
+        }
     }
 
     return (
@@ -68,6 +96,26 @@ export default function ContactForm() {
                 </div>
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-8">
+                    {error && (
+                        <div className="border border-red-400/30 bg-red-400/5 px-4 py-3">
+                            <p className="text-sm text-red-500">{error}</p>
+                        </div>
+                    )}
+
+                    {/* Honeypot field - visually hidden to catch bots */}
+                    <div className="absolute opacity-0 -z-10 w-0 h-0 overflow-hidden" aria-hidden="true">
+                        <label htmlFor="website" className="block">Website</label>
+                        <input
+                            id="website"
+                            name="website"
+                            type="text"
+                            tabIndex={-1}
+                            autoComplete="off"
+                            value={form.website}
+                            onChange={handleChange}
+                        />
+                    </div>
+
                     {/* Nom */}
                     <div>
                         <label htmlFor="nom" className="block label-text mb-3">Nom</label>
@@ -76,6 +124,7 @@ export default function ContactForm() {
                             name="nom"
                             type="text"
                             required
+                            maxLength={200}
                             value={form.nom}
                             onChange={handleChange}
                             className="w-full border-b border-border bg-transparent py-3 font-sans text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground transition-colors"
@@ -121,6 +170,7 @@ export default function ContactForm() {
                             name="message"
                             required
                             rows={6}
+                            maxLength={5000}
                             value={form.message}
                             onChange={handleChange}
                             className="w-full border-b border-border bg-transparent py-3 font-sans text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground transition-colors resize-none"
@@ -130,9 +180,10 @@ export default function ContactForm() {
 
                     <button
                         type="submit"
-                        className="w-full font-sans text-xs tracking-[0.3em] uppercase text-primary-foreground bg-primary py-5 hover:opacity-80 transition-opacity"
+                        disabled={isLoading}
+                        className="w-full font-sans text-xs tracking-[0.3em] uppercase text-primary-foreground bg-primary py-5 hover:opacity-80 transition-opacity disabled:opacity-50"
                     >
-                        Envoyer
+                        {isLoading ? 'Envoi en cours...' : 'Envoyer'}
                     </button>
                 </form>
             )}

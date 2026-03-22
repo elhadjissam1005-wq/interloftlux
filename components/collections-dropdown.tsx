@@ -7,9 +7,10 @@ import { ChevronDown } from 'lucide-react'
 interface CollectionsDropdownProps {
   variant?: 'light' | 'dark'
   className?: string
+  label?: string
 }
 
-export default function CollectionsDropdown({ variant = 'dark', className = '' }: CollectionsDropdownProps) {
+export default function CollectionsDropdown({ variant = 'dark', className = '', label = 'Collections' }: CollectionsDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [collections, setCollections] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -87,7 +88,7 @@ export default function CollectionsDropdown({ variant = 'dark', className = '' }
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        Collections
+        {label}
         <ChevronDown
           size={12}
           strokeWidth={1.5}
@@ -98,8 +99,8 @@ export default function CollectionsDropdown({ variant = 'dark', className = '' }
       {/* Dropdown panel */}
       <div
         className={`absolute top-full left-0 mt-4 min-w-[220px] py-4 transition-all duration-300 ease-out z-[60] ${dropdownBg} ${isOpen
-            ? 'opacity-100 translate-y-0 pointer-events-auto'
-            : 'opacity-0 -translate-y-2 pointer-events-none'
+          ? 'opacity-100 translate-y-0 pointer-events-auto'
+          : 'opacity-0 -translate-y-2 pointer-events-none'
           }`}
       >
         {isLoading ? (

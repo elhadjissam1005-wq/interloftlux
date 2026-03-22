@@ -53,6 +53,7 @@ export async function updateSession(request: NextRequest) {
   if (
     // if the user is not logged in and the protected paths are accessed, redirect to the login page
     (request.nextUrl.pathname.startsWith('/compte') ||
+     request.nextUrl.pathname.startsWith('/admin') ||
      request.nextUrl.pathname.startsWith('/protected')) &&
     !user
   ) {

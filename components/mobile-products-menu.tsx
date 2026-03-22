@@ -7,9 +7,10 @@ import type { Category } from '@/lib/data'
 
 interface MobileProductsMenuProps {
   onLinkClick: () => void
+  label?: string
 }
 
-export default function MobileProductsMenu({ onLinkClick }: MobileProductsMenuProps) {
+export default function MobileProductsMenu({ onLinkClick, label = 'Produits' }: MobileProductsMenuProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const [categories, setCategories] = useState<Category[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -17,7 +18,7 @@ export default function MobileProductsMenu({ onLinkClick }: MobileProductsMenuPr
 
   const fetchCategories = async () => {
     if (hasFetched) return
-    
+
     setIsLoading(true)
     try {
       const res = await fetch('/api/categories')
@@ -45,9 +46,9 @@ export default function MobileProductsMenu({ onLinkClick }: MobileProductsMenuPr
         onClick={handleToggle}
         className="font-serif text-3xl font-light tracking-widest uppercase text-foreground hover:opacity-50 transition-opacity flex items-center gap-3 cursor-pointer"
       >
-        Produits
-        <ChevronDown 
-          size={20} 
+        {label}
+        <ChevronDown
+          size={20}
           strokeWidth={1}
           className={`transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
         />
@@ -55,9 +56,8 @@ export default function MobileProductsMenu({ onLinkClick }: MobileProductsMenuPr
 
       {/* Expandable categories */}
       <div
-        className={`overflow-hidden transition-all duration-500 ease-out ${
-          isExpanded ? 'max-h-[500px] opacity-100 mt-6' : 'max-h-0 opacity-0 mt-0'
-        }`}
+        className={`overflow-hidden transition-all duration-500 ease-out ${isExpanded ? 'max-h-[500px] opacity-100 mt-6' : 'max-h-0 opacity-0 mt-0'
+          }`}
       >
         {isLoading ? (
           <div className="flex items-center justify-center py-4">
@@ -66,7 +66,7 @@ export default function MobileProductsMenu({ onLinkClick }: MobileProductsMenuPr
         ) : (
           <nav className="flex flex-col items-center gap-4">
             <Link
-              href="/products"
+              href="/produits"
               onClick={onLinkClick}
               className="text-sm tracking-[0.2em] uppercase text-foreground/60 hover:text-foreground transition-colors"
             >

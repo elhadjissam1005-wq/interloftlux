@@ -1,11 +1,14 @@
 import { Suspense } from 'react'
 import Navbar from '@/components/navbar'
 import FooterV2 from '@/components/footer-v2'
-import { getPageContent } from '@/lib/supabase/queries'
+import { getPageContent, getGlobalSettings } from '@/lib/data-client'
 import ContactForm from '@/components/contact/contact-form'
 
 export default async function ContactPage() {
-  const page = await getPageContent('contact')
+  const [page, globals] = await Promise.all([
+    getPageContent('contact'),
+    getGlobalSettings()
+  ])
 
   const title = page?.title || 'Contact'
   const subtitle = page?.subtitle || 'Nous contacter'
@@ -33,30 +36,44 @@ export default async function ContactPage() {
 
           <div className="space-y-8">
             <div className="border-t border-border pt-6">
-              <p className="label-text mb-3">Téléphone</p>
-              <a
-                href="tel:+212660252070"
-                className="font-serif text-xl font-light text-foreground hover:opacity-60 transition-opacity"
-              >
-                +212 660-252070
-              </a>
+              <p className="label-text mb-3">Téléphone / WhatsApp</p>
+              <div className="flex flex-col gap-2">
+                <a
+                  href={`tel:${globals.phone.replace(/[^0-9+]/g, '')}`}
+                  className="font-serif text-xl font-light text-foreground hover:opacity-60 transition-opacity"
+                >
+                  {globals.phone}
+                </a>
+                <a
+                  href={`https://wa.me/${globals.phone.replace(/[^0-9+]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-serif text-xl font-light text-foreground hover:opacity-60 transition-opacity"
+                >
+                  WhatsApp: {globals.phone}
+                </a>
+              </div>
             </div>
 
             <div className="border-t border-border pt-6">
               <p className="label-text mb-3">Email</p>
               <a
-                href="mailto:contact@interloft.ma"
+                href={`mailto:${globals.email}`}
                 className="font-serif text-xl font-light text-foreground hover:opacity-60 transition-opacity"
               >
-                contact@interloft.ma
+                {globals.email}
               </a>
             </div>
 
             <div className="border-t border-border pt-6">
               <p className="label-text mb-3">Showrooms</p>
               <p className="font-sans text-sm text-muted-foreground leading-relaxed">
-                Casablanca, Maroc<br />
-                Marrakech, Maroc
+                {globals.showrooms.map((room, i) => (
+                  <span key={i}>
+                    {room}
+                    <br />
+                  </span>
+                ))}
               </p>
             </div>
           </div>
@@ -74,3 +91,4 @@ export default async function ContactPage() {
     </div>
   )
 }
+

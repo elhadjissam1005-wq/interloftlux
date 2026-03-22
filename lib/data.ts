@@ -5,7 +5,6 @@ export type ProductCategory =
   | 'fauteuils'
   | 'lits'
   | 'meubles'
-  | 'tringlerie'
 
 export interface Product {
   id: string
@@ -31,44 +30,39 @@ export const categories: Category[] = [
     id: 'nouveautes',
     label: 'Nouveautés',
     image: '/images/nouveautes.jpg',
-    href: '/products/nouveautes',
+    href: '/produits/nouveautes',
   },
   {
     id: 'canapes',
     label: 'Canapés',
     image: '/images/canapes.jpg',
-    href: '/products/canapes',
+    href: '/produits/canapes',
   },
   {
     id: 'canapes-composables',
     label: 'Canapés Composables',
     image: '/images/composables.jpg',
-    href: '/products/canapes-composables',
+    href: '/produits/canapes-composables',
   },
   {
     id: 'fauteuils',
     label: 'Fauteuils',
     image: '/images/fauteuils.jpg',
-    href: '/products/fauteuils',
+    href: '/produits/fauteuils',
   },
   {
     id: 'lits',
     label: 'Lits',
     image: '/images/lits.jpg',
-    href: '/products/lits',
+    href: '/produits/lits',
   },
   {
     id: 'meubles',
     label: 'Meubles',
     image: '/images/meubles.jpg',
-    href: '/products/meubles',
+    href: '/produits/meubles',
   },
-  {
-    id: 'tringlerie',
-    label: 'Tringlerie',
-    image: '/images/tringlerie.jpg',
-    href: '/products/tringlerie',
-  },
+
 ]
 
 export const products: Product[] = [
@@ -144,18 +138,7 @@ export const products: Product[] = [
     image: '/images/meubles.jpg',
     gallery: ['/images/meubles.jpg'],
   },
-  {
-    id: '7',
-    slug: 'tringle-classique',
-    name: 'Tringle Classique',
-    category: 'tringlerie',
-    description:
-      'La Tringle Classique allie élégance et fonctionnalité avec ses finitions soignées en laiton brossé. Un accessoire indispensable pour sublimer vos rideaux.',
-    materials: ['Laiton massif brossé', 'Embouts décoratifs', 'Support mural intégré'],
-    dimensions: 'Longueur sur mesure de 100 à 400 cm — Diamètre 28 mm',
-    image: '/images/tringlerie.jpg',
-    gallery: ['/images/tringlerie.jpg'],
-  },
+
 ]
 
 export function getProductsByCategory(category: ProductCategory): Product[] {

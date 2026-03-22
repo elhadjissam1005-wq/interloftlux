@@ -1,4 +1,4 @@
-import { getCollections } from '@/lib/supabase/queries'
+import { getCollections } from '@/lib/data-client'
 import { NextResponse } from 'next/server'
 
 export async function GET() {

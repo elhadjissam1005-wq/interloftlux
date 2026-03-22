@@ -1,58 +1,75 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 export function useFavorites() {
     const [favorites, setFavorites] = useState<string[]>([])
     const [loading, setLoading] = useState(true)
-    const supabase = createClient()
+    const [initialized, setInitialized] = useState(false)
 
-    useEffect(() => {
-        async function fetchFavorites() {
-            if (!supabase) {
-                setLoading(false)
-                return
-            }
-
-            const { data: { user } } = await supabase.auth.getUser()
-            if (user) {
-                setFavorites(user.user_metadata?.favorites || [])
-            }
+    const fetchFavorites = useCallback(async () => {
+        const supabase = createClient()
+        if (!supabase) {
             setLoading(false)
+            return
         }
 
-        fetchFavorites()
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) {
+            setFavorites([])
+            setLoading(false)
+            return
+        }
+
+        const { data, error } = await supabase
+            .from('favorites')
+            .select('product_id')
+            .eq('user_id', user.id)
+
+        if (!error && data) {
+            setFavorites(data.map((f: { product_id: string }) => f.product_id))
+        }
+        setLoading(false)
+        setInitialized(true)
     }, [])
 
-    const toggleFavorite = async (productId: string) => {
+    useEffect(() => {
+        fetchFavorites()
+    }, [fetchFavorites])
+
+    const toggleFavorite = useCallback(async (productId: string) => {
+        const supabase = createClient()
         if (!supabase) return
 
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) {
-            // Handle unauthenticated state (e.g., prompt login)
             window.location.href = '/auth/connexion'
             return
         }
 
-        const currentFavorites = user.user_metadata?.favorites || []
-        const isFavorite = currentFavorites.includes(productId)
+        const isFavorite = favorites.includes(productId)
 
-        let newFavorites
         if (isFavorite) {
-            newFavorites = currentFavorites.filter((id: string) => id !== productId)
+            const { error } = await supabase
+                .from('favorites')
+                .delete()
+                .eq('user_id', user.id)
+                .eq('product_id', productId)
+
+            if (!error) {
+                setFavorites(prev => prev.filter(id => id !== productId))
+            }
         } else {
-            newFavorites = [...currentFavorites, productId]
+            const { error } = await supabase
+                .from('favorites')
+                .insert({ user_id: user.id, product_id: productId })
+
+            if (!error) {
+                setFavorites(prev => [...prev, productId])
+            }
         }
+    }, [favorites])
 
-        const { error } = await supabase.auth.updateUser({
-            data: { favorites: newFavorites }
-        })
-
-        if (!error) {
-            setFavorites(newFavorites)
-        }
-    }
-
-    return { favorites, toggleFavorite, loading }
+    return { favorites, toggleFavorite, loading, initialized, refetch: fetchFavorites }
 }
